@@ -1,0 +1,690 @@
+{
+  "blueprint": "https://apicommons.org/api-authorization/blueprint",
+  "version": "0.1",
+  "title": "Government API Authorization Blueprint",
+  "date": "2026-12-07",
+  "profile": "./profile.json",
+  "ruleset": "https://github.com/api-commons/spectral-api-authorization-ruleset",
+  "reference": {
+    "name": "Föderale API-Autorisierungsinfrastruktur (FAAI)",
+    "lead": "FITKO",
+    "lead_architect": "Alexander Hoose (FITKO)",
+    "authorization_architect": "Roland Baum (umbrella.associates)",
+    "responsible_state": "Sachsen-Anhalt",
+    "steering": "IT-Planungsrat",
+    "source": "https://gitlab.opencode.de/sachsen-anhalt/mid/foederale-api-autorisierungsinfrastruktur",
+    "source_commit": "8545f11f",
+    "decision": "https://www.it-planungsrat.de/beschluss/b-2026-16-it",
+    "disclaimer": "API Commons generalizes FAAI's public work and does not speak for FITKO, the FAAI team or the IT-Planungsrat."
+  },
+  "principles": [
+    {
+      "id": "profile-dont-invent",
+      "faai": [
+        "Principle 1",
+        "Principle 2",
+        "Principle 4",
+        "ADR-001"
+      ]
+    },
+    {
+      "id": "decide-locally",
+      "faai": [
+        "Principle 11",
+        "ADR-005",
+        "ADR-008",
+        "ADR-013"
+      ]
+    },
+    {
+      "id": "no-central-runtime-dependency",
+      "faai": [
+        "Principle 8",
+        "ADR-011",
+        "ADR-023"
+      ]
+    },
+    {
+      "id": "sovereignty",
+      "faai": [
+        "Principle 9",
+        "Goal 4",
+        "ADR-021"
+      ]
+    },
+    {
+      "id": "transparency",
+      "faai": [
+        "Principle 7",
+        "Principle 15",
+        "ADR-017",
+        "ADR-020",
+        "ADR-021"
+      ]
+    },
+    {
+      "id": "register-once",
+      "faai": [
+        "Principle 12",
+        "ADR-004"
+      ]
+    }
+  ],
+  "tiers": {
+    "normal": {
+      "grounded_in": [
+        "RFC 9700",
+        "OAuth 2.1"
+      ],
+      "faai": "https://gitlab.opencode.de/sachsen-anhalt/mid/foederale-api-autorisierungsinfrastruktur/-/blob/main/Vorgaben/Schutzbedarf_normal.md"
+    },
+    "high": {
+      "grounded_in": [
+        "FAPI 2.0"
+      ],
+      "floor": "normal",
+      "faai": "https://gitlab.opencode.de/sachsen-anhalt/mid/foederale-api-autorisierungsinfrastruktur/-/blob/main/Vorgaben/Schutzbedarf_hoch_und_sehr_hoch.md"
+    }
+  },
+  "standards": [
+    {
+      "id": "RFC 9700",
+      "name": "OAuth 2.0 Security BCP",
+      "role": "baseline hardening",
+      "tiers": [
+        "normal"
+      ],
+      "faai_decision": "Schutzbedarf Normal",
+      "status": "BCP, Jan 2025",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700"
+    },
+    {
+      "id": "OAuth 2.1",
+      "name": "OAuth 2.1",
+      "role": "consolidated OAuth",
+      "tiers": [
+        "normal"
+      ],
+      "faai_decision": "high profile Annex B",
+      "status": "Internet-Draft -17, 2026-10-31",
+      "url": "https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/"
+    },
+    {
+      "id": "FAPI 2.0",
+      "name": "FAPI 2.0 Security Profile + Attacker Model",
+      "role": "high-assurance profile",
+      "tiers": [
+        "high"
+      ],
+      "faai_decision": "ADR-001; Schutzbedarf Hoch und Sehr Hoch",
+      "status": "OpenID Final, Feb 2025",
+      "url": "https://openid.net/specs/fapi-security-profile-2_0-final.html"
+    },
+    {
+      "id": "private_key_jwt",
+      "name": "private_key_jwt / RFC 7523",
+      "role": "client authentication",
+      "tiers": [
+        "high"
+      ],
+      "faai_decision": "ADR-002",
+      "status": "RFC 7523, 2015",
+      "url": "https://www.rfc-editor.org/rfc/rfc7523"
+    },
+    {
+      "id": "RFC 9449",
+      "name": "DPoP",
+      "role": "sender-constrained tokens",
+      "tiers": [
+        "high",
+        "normal"
+      ],
+      "faai_decision": "ADR-003",
+      "status": "RFC, Sep 2023",
+      "url": "https://www.rfc-editor.org/rfc/rfc9449"
+    },
+    {
+      "id": "RFC 8705",
+      "name": "OAuth mTLS",
+      "role": "alternative sender-constraining; internal links",
+      "tiers": [
+        "high"
+      ],
+      "faai_decision": "ADR-006",
+      "status": "RFC, Feb 2020",
+      "url": "https://www.rfc-editor.org/rfc/rfc8705"
+    },
+    {
+      "id": "RFC 9126",
+      "name": "Pushed Authorization Requests",
+      "role": "back-channel authorization requests",
+      "tiers": [
+        "high",
+        "normal"
+      ],
+      "faai_decision": "high profile 5.3.2.2",
+      "status": "RFC, Sep 2021",
+      "url": "https://www.rfc-editor.org/rfc/rfc9126"
+    },
+    {
+      "id": "RFC 7636",
+      "name": "PKCE",
+      "role": "code-injection protection",
+      "tiers": [
+        "normal",
+        "high"
+      ],
+      "faai_decision": "both profiles",
+      "status": "RFC, 2015",
+      "url": "https://www.rfc-editor.org/rfc/rfc7636"
+    },
+    {
+      "id": "RFC 9207",
+      "name": "Issuer identification",
+      "role": "mix-up protection",
+      "tiers": [
+        "high"
+      ],
+      "faai_decision": "high profile 5.3.2.2(7)",
+      "status": "RFC, Mar 2022",
+      "url": "https://www.rfc-editor.org/rfc/rfc9207"
+    },
+    {
+      "id": "RFC 8414",
+      "name": "AS Metadata",
+      "role": "discovery; checkability",
+      "tiers": [
+        "normal"
+      ],
+      "faai_decision": "high profile 5.3.2.1(1)",
+      "status": "RFC, Jun 2018",
+      "url": "https://www.rfc-editor.org/rfc/rfc8414"
+    },
+    {
+      "id": "RFC 9728",
+      "name": "Protected Resource Metadata",
+      "role": "API-side discovery",
+      "tiers": [
+        "normal"
+      ],
+      "faai_decision": null,
+      "status": "RFC, Apr 2025",
+      "url": "https://www.rfc-editor.org/rfc/rfc9728"
+    },
+    {
+      "id": "RFC 7591",
+      "name": "Dynamic Client Registration + software statements",
+      "role": "register once",
+      "tiers": [
+        "normal"
+      ],
+      "faai_decision": "ADR-004; high profile 5.2.2.1.1",
+      "status": "RFC, Jul 2015",
+      "url": "https://www.rfc-editor.org/rfc/rfc7591"
+    },
+    {
+      "id": "RFC 9068",
+      "name": "JWT access tokens",
+      "role": "signed tokens",
+      "tiers": [
+        "normal"
+      ],
+      "faai_decision": "ADR-012",
+      "status": "RFC, Oct 2021",
+      "url": "https://www.rfc-editor.org/rfc/rfc9068"
+    },
+    {
+      "id": "RFC 8725",
+      "name": "JWT BCP",
+      "role": "algorithm hygiene",
+      "tiers": [
+        "normal",
+        "high"
+      ],
+      "faai_decision": "high profile 5.4.1",
+      "status": "BCP, Feb 2020",
+      "url": "https://www.rfc-editor.org/rfc/rfc8725"
+    },
+    {
+      "id": "RFC 9864",
+      "name": "Fully-specified JOSE algorithms",
+      "role": "Ed25519 identifier",
+      "tiers": [
+        "high"
+      ],
+      "faai_decision": "proposed in FAAI issue #139 (open)",
+      "status": "RFC, Oct 2025",
+      "url": "https://www.rfc-editor.org/rfc/rfc9864"
+    },
+    {
+      "id": "RFC 9396",
+      "name": "Rich Authorization Requests",
+      "role": "structured permissions",
+      "tiers": [
+        "high"
+      ],
+      "faai_decision": "high profile 5.3.2.2 note 5 (recommended)",
+      "status": "RFC, May 2023",
+      "url": "https://www.rfc-editor.org/rfc/rfc9396"
+    },
+    {
+      "id": "AuthZEN 1.0",
+      "name": "AuthZEN Authorization API 1.0",
+      "role": "PEP to PDP interface",
+      "tiers": [
+        "normal",
+        "high"
+      ],
+      "faai_decision": "ADR-013 (recommended)",
+      "status": "OpenID Final, announced 2026-01-12",
+      "url": "https://openid.net/specs/authorization-api-1_0-final.html"
+    },
+    {
+      "id": "SSF 1.0",
+      "name": "Shared Signals Framework 1.0 (+CAEP, RISC, RFC 8417 SET)",
+      "role": "revocation and risk events",
+      "tiers": [
+        "normal",
+        "high"
+      ],
+      "faai_decision": "ADR-022 (re-evaluation gate)",
+      "status": "OpenID Final, 2025-08-29",
+      "url": "https://openid.net/specs/openid-sharedsignals-framework-1_0-final.html"
+    },
+    {
+      "id": "Transparency log",
+      "name": "Trillian / Tessera (RFC 9162 concepts)",
+      "role": "tamper-evident permission changes",
+      "tiers": [
+        "normal",
+        "high"
+      ],
+      "faai_decision": "ADR-017, ADR-020, ADR-021",
+      "status": "open source; RFC 9162 Experimental; SCITT draft",
+      "url": "https://github.com/transparency-dev/tessera"
+    },
+    {
+      "id": "MADR 4.0.0",
+      "name": "Markdown ADRs",
+      "role": "decision records",
+      "tiers": [
+        "governance"
+      ],
+      "faai_decision": "ADR-000",
+      "status": "stable",
+      "url": "https://adr.github.io/madr/"
+    }
+  ],
+  "components": [
+    {
+      "id": "registry",
+      "name": "Registry / onboarding authority",
+      "placement": "central",
+      "runtime_path": false,
+      "faai": [
+        "ADR-004",
+        "ADR-014",
+        "ADR-015",
+        "ADR-016"
+      ],
+      "standards": [
+        "RFC 7591"
+      ]
+    },
+    {
+      "id": "authorization-server",
+      "name": "Authorization server",
+      "placement": "per domain or shared",
+      "runtime_path": true,
+      "faai": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-003",
+        "ADR-005",
+        "ADR-007"
+      ],
+      "standards": [
+        "FAPI 2.0",
+        "RFC 9700",
+        "RFC 8414",
+        "RFC 9449",
+        "RFC 9126"
+      ]
+    },
+    {
+      "id": "resource-server",
+      "name": "Resource server (API)",
+      "placement": "local",
+      "runtime_path": true,
+      "faai": [
+        "high profile 5.3.4"
+      ],
+      "standards": [
+        "RFC 9728",
+        "RFC 9449"
+      ]
+    },
+    {
+      "id": "pep",
+      "name": "Policy Enforcement Point",
+      "placement": "local (gateway or app)",
+      "runtime_path": true,
+      "faai": [
+        "ADR-013"
+      ],
+      "standards": [
+        "AuthZEN 1.0"
+      ]
+    },
+    {
+      "id": "pdp",
+      "name": "Policy Decision Point",
+      "placement": "local, uniform component",
+      "runtime_path": true,
+      "faai": [
+        "ADR-011",
+        "ADR-023"
+      ],
+      "standards": [
+        "AuthZEN 1.0"
+      ]
+    },
+    {
+      "id": "pap",
+      "name": "Policy Administration Point",
+      "placement": "central (coarse) / domain (fine)",
+      "runtime_path": false,
+      "faai": [
+        "ADR-008",
+        "ADR-009",
+        "ADR-010"
+      ],
+      "standards": []
+    },
+    {
+      "id": "pip",
+      "name": "Policy Information Point",
+      "placement": "source of truth",
+      "runtime_path": true,
+      "faai": [
+        "authorization model; attribute catalog"
+      ],
+      "standards": []
+    },
+    {
+      "id": "transparency-log",
+      "name": "Transparency log",
+      "placement": "central, independently monitored",
+      "runtime_path": false,
+      "faai": [
+        "ADR-017",
+        "ADR-020",
+        "ADR-021"
+      ],
+      "standards": [
+        "Transparency log"
+      ]
+    },
+    {
+      "id": "signals",
+      "name": "Shared signals transmitter",
+      "placement": "central transmitter, many receivers",
+      "runtime_path": false,
+      "faai": [
+        "ADR-022"
+      ],
+      "standards": [
+        "SSF 1.0"
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "phase": 0,
+      "name": "Assess",
+      "exit_criteria": [
+        "inventory of APIs, AS and callers",
+        "every API has a tier",
+        "steward named",
+        "ADR format accepted"
+      ]
+    },
+    {
+      "phase": 1,
+      "name": "Profile + publish metadata",
+      "exit_criteria": [
+        "all in-scope AS metadata at /.well-known/",
+        "zero errors for the declared tier's requirement ids",
+        "local deviations recorded as ADRs"
+      ],
+      "requirements": [
+        "AZ-META-1",
+        "AZ-META-2",
+        "TLS-1",
+        "SEC-1",
+        "SEC-2",
+        "SCOPE-1",
+        "GRANT-1",
+        "GRANT-2",
+        "GRANT-3"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "Onboarding",
+      "exit_criteria": [
+        "new client reaches a second agency's API without a manual ticket",
+        "no shared client secrets on high APIs",
+        "key rotation tested end to end"
+      ],
+      "requirements": [
+        "CAUTH-1",
+        "CAUTH-2",
+        "SC-1",
+        "SC-2",
+        "PAR-1",
+        "PKCE-2",
+        "RESP-1",
+        "ISS-1"
+      ]
+    },
+    {
+      "phase": 3,
+      "name": "Policy-based authorization",
+      "exit_criteria": [
+        "every high API's gateway calls a PDP",
+        "PDPs survive PAP outage (tested)",
+        "every decision traces to policy ids"
+      ]
+    },
+    {
+      "phase": 4,
+      "name": "Transparency + signals",
+      "exit_criteria": [
+        "independent monitor verifies the log",
+        "revocation reaches every AS and PDP inside the agreed window (tested)",
+        "no personal data in the central log"
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "id": "steward",
+      "item": "Steward body and public decision repository exist; ADR format chosen",
+      "profile_requirements": []
+    },
+    {
+      "id": "classify",
+      "item": "Every API classified into normal or high, classification recorded",
+      "profile_requirements": []
+    },
+    {
+      "id": "tls",
+      "item": "All endpoints HTTPS only",
+      "profile_requirements": [
+        "TLS-1"
+      ]
+    },
+    {
+      "id": "grants",
+      "item": "No implicit or password grant; flows limited to code and client credentials",
+      "profile_requirements": [
+        "GRANT-1",
+        "GRANT-2",
+        "GRANT-3"
+      ]
+    },
+    {
+      "id": "as-metadata",
+      "item": "AS publishes RFC 8414 metadata with revocation and introspection",
+      "profile_requirements": [
+        "AZ-META-1",
+        "AZ-META-2"
+      ]
+    },
+    {
+      "id": "operation-security",
+      "item": "Every operation covered by OAuth security with least-privilege scopes",
+      "profile_requirements": [
+        "SEC-1",
+        "SEC-2",
+        "SCOPE-1"
+      ]
+    },
+    {
+      "id": "pkce",
+      "item": "PKCE supported; S256 required at high",
+      "profile_requirements": [
+        "PKCE-1",
+        "PKCE-2"
+      ]
+    },
+    {
+      "id": "algorithms",
+      "item": "No none; asymmetric only at high; RFC 9068 JWT access tokens",
+      "profile_requirements": [
+        "ALG-1",
+        "ALG-2",
+        "TOK-1"
+      ]
+    },
+    {
+      "id": "client-auth",
+      "item": "high: private_key_jwt or mTLS, no shared secrets",
+      "profile_requirements": [
+        "CAUTH-1",
+        "CAUTH-2"
+      ]
+    },
+    {
+      "id": "sender-constraining",
+      "item": "high: DPoP or mTLS-bound tokens only; normal: supported",
+      "profile_requirements": [
+        "SC-1",
+        "SC-2"
+      ]
+    },
+    {
+      "id": "front-channel",
+      "item": "high: PAR required, code only, iss parameter",
+      "profile_requirements": [
+        "PAR-1",
+        "PAR-2",
+        "RESP-1",
+        "ISS-1"
+      ]
+    },
+    {
+      "id": "resource-metadata",
+      "item": "Resource servers publish RFC 9728 metadata",
+      "profile_requirements": []
+    },
+    {
+      "id": "software-statements",
+      "item": "Registry signs software statements with the client key inside; DCR at every AS",
+      "profile_requirements": []
+    },
+    {
+      "id": "pdp",
+      "item": "Coarse decisions externalized to a PDP over AuthZEN; PDP survives control-plane outage",
+      "profile_requirements": []
+    },
+    {
+      "id": "transparency",
+      "item": "Coarse permission changes and SSA lifecycle logged to a monitored transparency log, no personal data",
+      "profile_requirements": []
+    },
+    {
+      "id": "signals",
+      "item": "Revocation events broadcast over SSF and honored within the agreed window",
+      "profile_requirements": []
+    },
+    {
+      "id": "attacker-model",
+      "item": "Attacker model published per tier; each requirement traces to a threat",
+      "profile_requirements": []
+    },
+    {
+      "id": "conformance",
+      "item": "Layer-1 lint in CI; OIDF conformance before go-live; negative tests",
+      "profile_requirements": []
+    },
+    {
+      "id": "declare",
+      "item": "Conformance declared via securityProfile.conformsTo",
+      "profile_requirements": []
+    }
+  ],
+  "examples": [
+    "README.md",
+    "adr-template.md",
+    "as-metadata-high.json",
+    "as-metadata-normal.json",
+    "attacker-model-template.md",
+    "authzen-evaluation-request.json",
+    "authzen-evaluation-response.json",
+    "conformance-test-plan.md",
+    "dcr-request.http",
+    "dpop-token-request.http",
+    "openapi-security.yaml",
+    "pdp-policy.rego",
+    "protected-resource-metadata.json",
+    "protection-level-worksheet.md",
+    "software-statement.claims.json",
+    "ssf-security-event.json",
+    "transparency-log-entry.json"
+  ],
+  "jurisdictions": [
+    {
+      "id": "de",
+      "role": "reference",
+      "person_identity": "BundID",
+      "legal_identity": "MeinUnternehmenskonto",
+      "tier_axis": "BSI protection need",
+      "steward": "IT-Planungsrat / FITKO"
+    },
+    {
+      "id": "eu",
+      "person_identity": "EUDI Wallet (eIDAS 2, Regulation (EU) 2024/1183)",
+      "legal_identity": "national registers; EU business wallet (unconfirmed)",
+      "tier_axis": "national method",
+      "steward": "unconfirmed"
+    },
+    {
+      "id": "us",
+      "person_identity": "Login.gov; PIV/CAC",
+      "legal_identity": "SAM.gov UEI",
+      "tier_axis": "FIPS 199",
+      "steward": "none (OMB/GSA/NIST suggested)"
+    }
+  ],
+  "open_questions": [
+    "policy language (DMN/Rego/Cedar) undecided — FAAI issue #114",
+    "API lifecycle and public catalog not covered; bund.dev volunteer-run",
+    "binding status and conformance testing due at IT-Planungsrat 52nd session",
+    "agency staff and federal IdP out of first stage — ADR-019",
+    "Ed25519/RFC 9864 and PQC timeline — FAAI issue #139",
+    "AI agents not addressed by FAAI",
+    "ruleset has no tier selector; high rules fire on normal documents"
+  ]
+}

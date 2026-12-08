@@ -1,0 +1,20 @@
+{
+  "_illustrative": "Decoded Security Event Token (RFC 8417) delivered over the OpenID Shared Signals Framework 1.0. FAAI ADR-022 chose SSF + SETs as the format and interface for event data (with a re-evaluation gate). This uses the CAEP 'credential-change' event type to tell every participating AS and PDP that a client's key was revoked. The subject format is an assumption.",
+  "iss": "https://registry.example.gov",
+  "jti": "set-3f9a1c27",
+  "iat": 1796634000,
+  "aud": "https://auth.agency.example.gov",
+  "txn": "onboarding-change-20261207-0042",
+  "sub_id": {
+    "format": "opaque",
+    "id": "urn:example:software:4f1c2a9e-benefits-portal"
+  },
+  "events": {
+    "https://schemas.openid.net/secevent/caep/event-type/credential-change": {
+      "credential_type": "x509",
+      "change_type": "revoke",
+      "friendly_name": "benefits-portal-2026-12",
+      "event_timestamp": 1796633950
+    }
+  }
+}

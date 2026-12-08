@@ -4,6 +4,8 @@
 
 Spec home: [apicommons.org/api-authorization](https://apicommons.org/api-authorization) · Ruleset: [`@api-common/spectral-api-authorization-ruleset`](https://github.com/api-commons/spectral-api-authorization-ruleset) · Registered in [Ruleset Commons](https://rulesets.apicommons.org).
 
+**Implementing this across a government?** Read the **[Government API Authorization Blueprint](./BLUEPRINT.md)**: principles, standards stack, reference architecture, onboarding, an adoption path in phases and a checklist, generalized from Germany's FAAI. It comes with copyable [examples](./examples/) and a machine-readable [`blueprint.json`](./blueprint.json).
+
 Most API programs assert "we use OAuth" and stop there. This profile says *which* OAuth — as a small set of requirements you can **check against the artifacts an API already publishes**, at two assurance tiers, so conformance is a CI lint instead of an annual review. It follows the **profile, don't invent** posture: every requirement grounds in an existing IETF or OpenID standard; this document only *composes and tiers* them. It was generalized from Germany's federal [*Föderale API-Autorisierungsinfrastruktur*](https://gitlab.opencode.de/sachsen-anhalt/mid/foederale-api-autorisierungsinfrastruktur) security profiles into a standard-neutral form any API program — public or private — can adopt. A jurisdiction-specific variant (e.g. a US-government profile keyed to FIPS-199 impact levels) layers on top of this; this document names no jurisdiction.
 
 ## Two tiers
@@ -75,6 +77,7 @@ Static conformance is **necessary, not sufficient**. It cannot verify that DPoP 
 ## Tooling & conformance
 
 - **Lint it:** [`@api-common/spectral-api-authorization-ruleset`](https://github.com/api-commons/spectral-api-authorization-ruleset) — two Spectral rule files (OpenAPI + AS-metadata), built-in functions only, with fixtures and a passing test harness.
+- **Blueprint:** [`BLUEPRINT.md`](./BLUEPRINT.md) + [`blueprint.json`](./blueprint.json) + [`examples/`](./examples/) — how a government rolls this profile out end to end.
 - **Machine-readable profile:** [`profile.json`](./profile.json) — every requirement with its tier, target, keyword, grounding clause, and the rule id that enforces it.
 - **Declare conformance:** an [APIs.json](https://apisjson.org) entry or an [API Onboarding Descriptor](https://apicommons.org/onboarding) can assert `securityProfile: { conformsTo, tier }`; the ruleset then checks the claim.
 

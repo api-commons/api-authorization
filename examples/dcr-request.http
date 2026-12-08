@@ -1,0 +1,39 @@
+# ILLUSTRATIVE. Dynamic Client Registration (RFC 7591) carrying a signed
+# software statement. Per FAAI ADR-004 the public key is taken from the SSA,
+# so the registration request does not send its own jwks / jwks_uri; any
+# client metadata sent outside the SSA that conflicts with it MUST be ignored
+# in favour of the SSA (RFC 7591 section 2.3).
+#
+# How the client authenticates to the registration endpoint (initial access
+# token, mTLS, or a signed request) is NOT decided in FAAI's published ADRs.
+# This example uses an initial access token (RFC 7591 section 3) as a placeholder.
+
+POST /register HTTP/1.1
+Host: auth.agency.example.gov
+Content-Type: application/json
+Authorization: Bearer <initial-access-token-from-onboarding-portal>
+
+{
+  "software_statement": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InJlZ2lzdHJ5LTIwMjYtMDEifQ.<claims from software-statement.claims.json>.<signature by registry>",
+  "redirect_uris": []
+}
+
+# Response (RFC 7591 section 3.2.1), trimmed:
+#
+# HTTP/1.1 201 Created
+# Content-Type: application/json
+#
+# {
+#   "client_id": "c-9b2f0e7a",
+#   "client_id_issued_at": 1796630460,
+#   "software_id": "4f1c2a9e-benefits-portal",
+#   "token_endpoint_auth_method": "private_key_jwt",
+#   "grant_types": ["client_credentials"],
+#   "dpop_bound_access_tokens": true,
+#   "scope": "register.lookup",
+#   "registration_client_uri": "https://auth.agency.example.gov/register/c-9b2f0e7a",
+#   "registration_access_token": "<rotate-and-store-securely>"
+# }
+#
+# The same signed SSA is presented to every participating authorization
+# server: register once (with the registry), integrate everywhere.

@@ -1,0 +1,29 @@
+{
+  "_illustrative": "AuthZEN Authorization API 1.0 Access Evaluation request (POST /access/v1/evaluation) from a gateway PEP. Shape follows the FAAI 'ingress proxy / API gateway' integration pattern (subject = token sub, action = HTTP method, resource = route) presented at API Days Munich; attribute names are assumptions.",
+  "subject": {
+    "type": "client",
+    "id": "c-9b2f0e7a",
+    "properties": {
+      "org_id": "urn:example:org:city-of-example",
+      "agency_type": "municipality",
+      "regulatory_function": ["social-benefits"],
+      "protection_level": "high",
+      "scope": ["register.lookup"]
+    }
+  },
+  "action": {
+    "name": "GET"
+  },
+  "resource": {
+    "type": "route",
+    "id": "/persons/{id}/address",
+    "properties": {
+      "api": "https://api.registers.example.gov",
+      "required_scope": "register.lookup"
+    }
+  },
+  "context": {
+    "time": "2026-12-07T10:15:00Z",
+    "request_id": "8a7e5c1d-2b0f-4f9e-a3c1-6d2e9b0f4a11"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "decision": true,
+  "context": {
+    "_illustrative": "The AuthZEN response requires only `decision`; `context` is free-form. Returning the matched policy ids and granted scopes supports FAAI's auditability property (every decision traces to policy ids and scopes).",
+    "policy_ids": ["pol-register-lookup-social-benefits"],
+    "granted_scopes": ["register.lookup"],
+    "pdp": "pdp.registers.example.gov",
+    "policy_bundle_revision": "2026-12-07T09:00:00Z#41"
+  }
+}

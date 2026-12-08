@@ -1,0 +1,46 @@
+# ILLUSTRATIVE. Machine-to-machine token request at the HIGH tier, following
+# FAAI's choices: client authentication with private_key_jwt (ADR-002) and
+# sender-constraining with DPoP (ADR-003), RFC 9449 + RFC 7523.
+#
+# 1. DPoP proof JWT (sent in the DPoP header). Decoded:
+#    header  {"typ":"dpop+jwt","alg":"ES256","jwk":{"kty":"EC","crv":"P-256","x":"...","y":"..."}}
+#    payload {"jti":"e1j3V_bKic8-LAEB","htm":"POST","htu":"https://auth.agency.example.gov/token",
+#             "iat":1796630500}
+#    If the AS answers 400 with error "use_dpop_nonce" and a DPoP-Nonce header,
+#    retry with "nonce":"<value>" in the payload (RFC 9449 section 8). FAAI's
+#    high profile says clients MUST support the server nonce mechanism.
+#
+# 2. Client assertion (private_key_jwt). Decoded:
+#    header  {"alg":"ES256","kid":"benefits-portal-2026-12"}
+#    payload {"iss":"c-9b2f0e7a","sub":"c-9b2f0e7a",
+#             "aud":"https://auth.agency.example.gov",
+#             "jti":"0b6a8d2e-...","iat":1796630500,"exp":1796630560}
+#    FAAI high profile 5.3.3.1(5): `aud` is the AS issuer identifier, as a
+#    single string, not an array element.
+
+POST /token HTTP/1.1
+Host: auth.agency.example.gov
+Content-Type: application/x-www-form-urlencoded
+DPoP: eyJ0eXAiOiJkcG9wK2p3dCIsImFsZyI6IkVTMjU2IiwiandrIjp7Li4ufX0.<proof>.<sig>
+
+grant_type=client_credentials
+&scope=register.lookup
+&client_assertion_type=urn%3Aietf%3Aparams%3Aoauth%3Aclient-assertion-type%3Ajwt-bearer
+&client_assertion=eyJhbGciOiJFUzI1NiIsImtpZCI6ImJlbmVmaXRzLXBvcnRhbC0yMDI2LTEyIn0.<claims>.<sig>
+
+# Response:
+# HTTP/1.1 200 OK
+# {"access_token":"<at+jwt with cnf.jkt = SHA-256 thumbprint of the DPoP key>",
+#  "token_type":"DPoP","expires_in":300,"scope":"register.lookup"}
+#
+# 3. Calling the resource server: a NEW proof per request, now with `ath`
+#    (hash of the access token) and the API URL as `htu`:
+
+GET /persons/123/address HTTP/1.1
+Host: api.registers.example.gov
+Authorization: DPoP <access_token>
+DPoP: <proof with htm=GET, htu=https://api.registers.example.gov/persons/123/address, ath=...>
+
+# The resource server MUST check the token's validity, expiry, revocation
+# status and its cnf.jkt binding against the proof (FAAI high 5.3.4), and
+# MUST NOT accept tokens in query parameters.

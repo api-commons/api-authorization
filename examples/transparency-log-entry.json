@@ -1,0 +1,20 @@
+{
+  "_illustrative": "One leaf of a tamper-evident transparency log recording a change to a COARSE-GRAINED permission. FAAI ADR-017 chose a transparency log for this risk, ADR-020 rules out personal data in the central log (personal data only in local audit logs), and ADR-021 names Google Trillian / Tessera as the implementation (with a re-evaluation gate). The leaf schema below is an assumption; only the hash of the entry is appended to the Merkle tree.",
+  "entry_type": "coarse_permission_change",
+  "logged_at": "2026-12-07T09:00:12Z",
+  "change": {
+    "policy_id": "pol-register-lookup-social-benefits",
+    "api": "https://api.registers.example.gov",
+    "operation": "update",
+    "before_digest": "sha256:9f2c...e1",
+    "after_digest": "sha256:4b7a...0d",
+    "approved_by_org": "urn:example:org:register-authority",
+    "change_ticket": "PAP-2026-1187"
+  },
+  "pap_signature": {
+    "alg": "ES256",
+    "kid": "pap-2026-01",
+    "sig": "<detached JWS over the canonical change object>"
+  },
+  "personal_data": false
+}

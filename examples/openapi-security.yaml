@@ -1,0 +1,53 @@
+# ILLUSTRATIVE. Minimal OpenAPI 3.1 showing how a resource server declares the
+# profile's Target-A posture: an OAuth2 scheme limited to clientCredentials /
+# authorizationCode, named least-privilege scopes, global security, https only.
+openapi: 3.1.0
+info:
+  title: Example Register Lookup API
+  version: 1.0.0
+  description: Illustrative register API protected at the high tier.
+  contact:
+    name: Register Authority API Team
+    url: https://developer.registers.example.gov
+servers:
+  - url: https://api.registers.example.gov
+security:
+  - registerAuth: [register.lookup]
+paths:
+  /persons/{id}/address:
+    get:
+      operationId: getPersonAddress
+      summary: Look up a person's registered address
+      description: Returns the registered address. Requires register.lookup.
+      tags: [persons]
+      security:
+        - registerAuth: [register.lookup]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: The address.
+        '401':
+          description: Missing or invalid DPoP-bound token.
+        '403':
+          description: Denied by policy.
+tags:
+  - name: persons
+    description: Person records.
+components:
+  securitySchemes:
+    registerAuth:
+      type: oauth2
+      description: >-
+        OAuth 2.0 with private_key_jwt client authentication and DPoP-bound
+        access tokens. Metadata at
+        https://auth.agency.example.gov/.well-known/oauth-authorization-server
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.agency.example.gov/token
+          scopes:
+            register.lookup: Read registered addresses.
+            register.update: Correct registered addresses.

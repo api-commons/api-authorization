@@ -1,0 +1,36 @@
+{
+  "_illustrative": "Decoded JWT claim set of a Software Statement Assertion (RFC 7591 section 2.3). FAAI ADR-004 decides that the client's public key travels INSIDE the signed SSA; FAAI does not publish a claim set, so every claim name beyond RFC 7591/7519 here is an assumption. Header would be {\"alg\":\"ES256\",\"typ\":\"JWT\",\"kid\":\"registry-2026-01\"}, signed by the registry/onboarding authority, not by the client.",
+  "iss": "https://registry.example.gov",
+  "sub": "urn:example:software:4f1c2a9e-benefits-portal",
+  "iat": 1796630400,
+  "exp": 1828166400,
+  "jti": "ssa-7d4b1e0a-2c11-4a8e-9a37-0f0e5c2b8d91",
+  "software_id": "4f1c2a9e-benefits-portal",
+  "software_version": "3.2.0",
+  "client_name": "Benefits Online Service (City of Example)",
+  "grant_types": ["client_credentials"],
+  "token_endpoint_auth_method": "private_key_jwt",
+  "token_endpoint_auth_signing_alg": "ES256",
+  "dpop_bound_access_tokens": true,
+  "scope": "register.lookup",
+  "jwks": {
+    "keys": [
+      {
+        "kty": "EC",
+        "crv": "P-256",
+        "kid": "benefits-portal-2026-12",
+        "use": "sig",
+        "alg": "ES256",
+        "x": "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU",
+        "y": "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0"
+      }
+    ]
+  },
+  "org": {
+    "id": "urn:example:org:city-of-example",
+    "name": "City of Example",
+    "type": "municipality"
+  },
+  "protection_level": "high",
+  "conforms_to": "https://apicommons.org/api-authorization/high"
+}
