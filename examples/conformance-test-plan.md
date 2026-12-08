@@ -4,27 +4,32 @@
 
 ## Layer 1 — Static conformance of what is published (CI, every change)
 
-Run the [`@api-common/spectral-api-authorization-ruleset`](https://github.com/api-commons/spectral-api-authorization-ruleset) against both lint targets. The ruleset runs on the Spectral engine through the `openlint` CLI:
+Run the [`@api-common/spectral-api-authorization-ruleset`](https://github.com/api-commons/spectral-api-authorization-ruleset) against all three lint targets, using the entry ruleset for the API's declared tier (`-normal` or `-high`; the un-suffixed default is `high`). The ruleset runs on the Spectral engine through the `openlint` CLI:
 
 ```sh
 npm i -D @api-common/spectral-api-authorization-ruleset openlint
 R=node_modules/@api-common/spectral-api-authorization-ruleset
+T=high   # or normal: the tier the API is classified at
 # Target A: the OpenAPI description
-npx openlint lint openapi.yaml -r $R/api-authorization-openapi.yaml
+npx openlint lint openapi.yaml -r $R/api-authorization-openapi-$T.yaml
 # Target B: the live AS metadata (RFC 8414)
 curl -s https://auth.agency.example.gov/.well-known/oauth-authorization-server > as-metadata.json
-npx openlint lint as-metadata.json -r $R/api-authorization-oauth-metadata.yaml
+npx openlint lint as-metadata.json -r $R/api-authorization-oauth-metadata-$T.yaml
+# Target C: the API's protected-resource metadata (RFC 9728, RS-META-1)
+curl -s https://api.registers.example.gov/.well-known/oauth-protected-resource > resource-metadata.json
+npx openlint lint resource-metadata.json -r $R/api-authorization-resource-metadata-$T.yaml
 ```
 
-Results on the examples in this folder (run 2026-12-07 against ruleset commit `36ca984`):
+Results on the examples in this folder (run 2026-12-07 against ruleset 0.2.0):
 
-| File | Ruleset | Result |
+| File | `-normal` | `-high` |
 |---|---|---|
-| `openapi-security.yaml` | openapi | no findings |
-| `as-metadata-high.json` | oauth-metadata | no findings |
-| `as-metadata-normal.json` | oauth-metadata | 1 error: `authz-meta-par-required` (PAR-1, a **high** requirement) |
+| `openapi-security.yaml` | no findings | no findings |
+| `as-metadata-normal.json` | no findings | 1 error: `authz-meta-par-required` (PAR-1, a **high** requirement; expected, this is a normal-tier server) |
+| `as-metadata-high.json` (advertises `Ed25519`) | no findings | no findings |
+| `protected-resource-metadata.json` | no findings | no findings |
 
-**Known gap:** the ruleset has no tier switch. Every rule, high ones included, runs on every document, so a correct `normal` metadata document fails on the high-only rules. Until a tier selector ships, treat errors on high-tier ids (RESP-1, ISS-1, PKCE-2, CAUTH-1, CAUTH-2, SC-1, PAR-1, ALG-2) as advisory for a `normal` API. [`profile.json`](../profile.json) maps every rule id to its tier.
+Lint each API against its own tier: a correct `normal` document is clean on `-normal` and fails `-high` only on high-tier ids. [`profile.json`](../profile.json) maps every rule id to its tier and lists the ruleset file per target and tier.
 
 Pass criteria: zero errors on the requirement ids of the declared tier, with every remaining warning recorded as a waiver.
 

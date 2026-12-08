@@ -45,7 +45,7 @@ Status as of 7 Dec 2026. "FAAI decision" is the ADR or profile section where FAA
 | [PKCE, RFC 7636](https://www.rfc-editor.org/rfc/rfc7636) | Code-injection protection | normal (should), high (S256 must) | Both profiles | RFC, 2015 |
 | [Issuer identification, RFC 9207](https://www.rfc-editor.org/rfc/rfc9207) | Mix-up protection | high | High profile 5.3.2.2(7) | RFC, Mar 2022 |
 | [AS Metadata, RFC 8414](https://www.rfc-editor.org/rfc/rfc8414) | Discovery; makes conformance checkable | normal | High profile 5.3.2.1(1) (must publish) | RFC, Jun 2018 |
-| [Protected Resource Metadata, RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) | API says which AS, scopes and DPoP requirement apply | normal (blueprint addition) | — | RFC, Apr 2025 |
+| [Protected Resource Metadata, RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) | API says which AS, scopes and DPoP requirement apply | normal (should), high (must): RS-META-1 (blueprint addition) | — | RFC, Apr 2025 |
 | [Dynamic Client Registration, RFC 7591](https://www.rfc-editor.org/rfc/rfc7591) + software statements (§2.3) | Register once, integrate everywhere | normal | [ADR-004](https://gitlab.opencode.de/sachsen-anhalt/mid/foederale-api-autorisierungsinfrastruktur/-/blob/main/Architekturentscheidungen/ADR-004-Public-Key-Vertrauen.md) (key inside signed SSA); high profile 5.2.2.1.1 (AS must support all RFC 7591 client metadata) | RFC, Jul 2015 |
 | [JWT access tokens, RFC 9068](https://www.rfc-editor.org/rfc/rfc9068) | Self-contained, signed tokens | normal | ADR-012 (signed token + PDP) | RFC, Oct 2021 |
 | [JWT BCP, RFC 8725](https://www.rfc-editor.org/rfc/rfc8725) and [fully specified algorithms, RFC 9864](https://www.rfc-editor.org/rfc/rfc9864) | PS256 / ES256 / Ed25519; never `none` | normal / high | High profile 5.4.1 (EdDSA→Ed25519 update proposed, [issue #139](https://gitlab.opencode.de/sachsen-anhalt/mid/foederale-api-autorisierungsinfrastruktur/-/work_items/139)) | RFC 9864, Oct 2025 |
@@ -130,7 +130,7 @@ Publish the API side as well, so a client (or agent) can discover the whole path
 
 Germany keeps one rule that is easy to miss and worth copying (FAAI high 5.5.2): **the client-credentials grant may carry only the client's own permissions, or permissions an organization delegated to it at registration. It must never be used to smuggle per-user authorizations.** When an online service acts for a citizen, use a user-bound grant. Agents acting for a person fall under the same rule.
 
-**Classifying an API.** Use the jurisdiction's existing impact method (Germany: BSI protection-need assessment; US: FIPS 199), then map the result to a tier with [`examples/protection-level-worksheet.md`](./examples/protection-level-worksheet.md). Short version: anything with a "high" impact, write access to authoritative registers or money, cross-level or private-sector callers at scale, or autonomous agents goes to `high`. FAAI does not publish a questionnaire. The worksheet is API Commons'.
+**Classifying an API.** Use the jurisdiction's existing impact method (Germany: BSI protection-need assessment; US: FIPS 199), then map the result to a tier with [`examples/protection-level-worksheet.md`](./examples/protection-level-worksheet.md). Short version: anything with a "high" impact, write access to authoritative registers or money, cross-level or private-sector callers at scale, or autonomous agents goes to `high`. Placing autonomous agents in the `high` tier is API Commons' position; FAAI has not addressed agents as a client class. FAAI does not publish a questionnaire. The worksheet is API Commons'.
 
 ## 7. Governance
 
@@ -178,17 +178,17 @@ Ids in brackets are [`profile.json`](./profile.json) requirements. Items without
 - [ ] AS publishes RFC 8414 metadata [AZ-META-1], with revocation and introspection [AZ-META-2].
 - [ ] Every operation covered by OAuth security with named least-privilege scopes [SEC-1, SEC-2, SCOPE-1].
 - [ ] PKCE supported [PKCE-1]; S256 required at `high` [PKCE-2].
-- [ ] No `none` algorithm [ALG-1]; asymmetric only at `high` [ALG-2]; JWT access tokens per RFC 9068 [TOK-1].
+- [ ] No `none` algorithm [ALG-1]; asymmetric only at `high`, `Ed25519` per RFC 9864 accepted [ALG-2]; `Ed25519` rather than deprecated `EdDSA` [ALG-3]; JWT access tokens per RFC 9068 [TOK-1].
 - [ ] `high`: `private_key_jwt` or mTLS, no shared secrets [CAUTH-1, CAUTH-2].
 - [ ] `high`: DPoP or mTLS-bound tokens only [SC-1]; `normal`: supported [SC-2].
 - [ ] `high`: PAR required [PAR-1], `code` only [RESP-1], `iss` parameter [ISS-1].
-- [ ] Resource servers publish RFC 9728 metadata.
+- [ ] Resource servers publish RFC 9728 metadata, naming their authorization servers and never accepting tokens in the query string; SHOULD at `normal`, MUST at `high` with DPoP- or mTLS-bound tokens required [RS-META-1].
 - [ ] Registry signs software statements with the client key inside; DCR enabled at every AS.
 - [ ] Coarse-grained decisions externalized to a PDP over AuthZEN; PDP survives control-plane outage.
 - [ ] Coarse permission changes and SSA lifecycle logged to a monitored transparency log; no personal data in it.
 - [ ] Revocation events broadcast over SSF and honored within the agreed window.
 - [ ] Attacker model published per tier; each requirement traces to a threat.
-- [ ] Layer-1 lint in CI; OIDF conformance run before go-live; negative tests in place.
+- [ ] Layer-1 lint in CI against the ruleset for the API's declared tier (`-normal` / `-high`); OIDF conformance run before go-live; negative tests in place.
 - [ ] Conformance declared in an onboarding descriptor or APIs.json (`securityProfile.conformsTo`).
 
 ## 11. What Germany has not solved yet

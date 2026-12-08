@@ -15,16 +15,17 @@ Most API programs assert "we use OAuth" and stop there. This profile says *which
 | **`normal`** | [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700) (OAuth 2.0 Security BCP) + [OAuth 2.1](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-v2-1) hardening | the default baseline for any API using OAuth |
 | **`high`** | [FAPI 2.0 Security Profile](https://openid.net/specs/fapi-2_0-security-profile.html), with `normal` as its floor | high-assurance, cross-boundary, or M2M-at-scale APIs |
 
-`high` is a strict superset. An assertion names a tier: `conformsTo: https://apicommons.org/api-authorization/high`.
+`high` is a strict superset. An assertion names a tier: `conformsTo: https://apicommons.org/api-authorization/high`. The ruleset has an entry file per tier for each target (`*-normal.yaml`, `*-high.yaml`; the un-suffixed default is `high`), so an API is linted against the tier it is classified at.
 
-## Two lint targets
+## Three lint targets
 
-The posture lives in two artifacts, so conformance is checked against both:
+The posture lives in three artifacts, so conformance is checked against each:
 
 - **Target A — OpenAPI** (3.x): security-scheme contract, global/operation `security`, declared scopes, transport, and the shape of OAuth flows (which lets us ban `implicit`/`password`).
 - **Target B — OAuth 2.0 Authorization Server Metadata** ([RFC 8414](https://datatracker.ietf.org/doc/html/rfc8414), `/.well-known/oauth-authorization-server` or `/.well-known/openid-configuration`): client-auth methods, DPoP/sender-constraining, PAR, PKCE, response types, the mix-up `iss` parameter, signing algorithms, endpoint discovery.
+- **Target C — OAuth 2.0 Protected Resource Metadata** ([RFC 9728](https://www.rfc-editor.org/rfc/rfc9728), `/.well-known/oauth-protected-resource` on the API): the resource identifier, which authorization servers issue its tokens, how tokens are presented, and whether sender-constrained tokens are required.
 
-Many programs publish an OpenAPI but not their AS metadata; requirement **AZ-META-1** is that the AS metadata be published at all, precisely so Target B becomes checkable.
+Many programs publish an OpenAPI but not their AS metadata; requirement **AZ-META-1** is that the AS metadata be published at all, precisely so Target B becomes checkable. **RS-META-1** does the same for the API side and Target C.
 
 ## Requirements
 
@@ -58,7 +59,8 @@ Each requirement: **ID · tier · target · keyword · grounding clause.** The m
 
 ### Tokens & algorithms
 - **ALG-1** · normal · B · MUST NOT — `none` signing algorithm is not offered. *(RFC 9700 §2.6; RFC 8725)*
-- **ALG-2** · high · B · MUST — asymmetric signing only; no `HS*`. *(FAPI 2.0; RFC 8725)*
+- **ALG-2** · high · B · MUST — asymmetric signing only (e.g. `PS256`, `ES256`, `Ed25519`); no `HS*`. *(FAPI 2.0 §5.4; RFC 8725; RFC 9864)*
+- **ALG-3** · normal · B · SHOULD NOT — the polymorphic `EdDSA` identifier is not advertised; use the fully-specified `Ed25519`. *(RFC 9864)* [RFC 9864](https://www.rfc-editor.org/rfc/rfc9864) (Oct 2025) registers fully-specified JOSE identifiers `Ed25519` and `Ed448` and deprecates `EdDSA`, which does not say which curve is meant. FAPI 2.0 was written before RFC 9864 and says "EdDSA (Ed25519 variant)"; this profile adopts the RFC 9864 identifier at `high` alongside PS256/ES256 and treats `EdDSA` as deprecated, not forbidden (a warning, so existing clients can transition). For context: Germany's FAAI has an open proposal to make the same update ([issue #139](https://gitlab.opencode.de/sachsen-anhalt/mid/foederale-api-autorisierungsinfrastruktur/-/work_items/139)); FAAI has not decided it.
 - **TOK-1** · normal · B · SHOULD — JWT access tokens follow RFC 9068 (`at+jwt`). *(RFC 9068)*
 
 ### Scopes & operation security *(OpenAPI-facing; complements OWASP API2/API8)*
@@ -70,13 +72,18 @@ Each requirement: **ID · tier · target · keyword · grounding clause.** The m
 - **AZ-META-1** · normal · B · SHOULD — the AS publishes RFC 8414 metadata (enables every Target-B check). *(RFC 8414)*
 - **AZ-META-2** · normal · B · SHOULD — revocation ([RFC 7009](https://datatracker.ietf.org/doc/html/rfc7009)) and introspection ([RFC 7662](https://datatracker.ietf.org/doc/html/rfc7662)) endpoints are advertised. *(dynamic revocation)*
 
+### Resource-server discoverability
+- **RS-META-1** · normal SHOULD / high MUST · C — every API (resource server) publishes [RFC 9728](https://www.rfc-editor.org/rfc/rfc9728) Protected Resource Metadata at `/.well-known/oauth-protected-resource`, with an https `resource`, at least one https `authorization_servers` issuer, and `bearer_methods_supported` that does not include `query`; at `high` it also declares `dpop_bound_access_tokens_required: true` (or `tls_client_certificate_bound_access_tokens: true`). *(RFC 9728 §2, §3; RFC 6750 §2.3; RFC 9700 §4.3.2)*
+
+  *Why the tier split:* at `normal` the metadata is a discovery convenience, and its absence leaves the API working but undiscoverable, so SHOULD. At `high` it is the only machine-readable place the API states that it rejects bearer-only tokens (SC-1 on the resource side), and the place clients and autonomous agents learn which authorization server to trust for this API; without it a high-tier claim cannot be checked from the API alone, so MUST.
+
 ## The floor — what this profile does NOT prove
 
 Static conformance is **necessary, not sufficient**. It cannot verify that DPoP proofs are validated, that tokens are truly bound, that the PAR endpoint works, that revocation revokes, or that object-/function-level authorization is correct (that is [OWASP API1/API5](https://github.com/api-commons/spectral-owasp-ruleset)). A clean report means the *declared contract* is not leaving an obvious door open; the rest is owed to code, tests, and the running gateway. Advertising `require_pushed_authorization_requests: true` is proof the server *claims* to require PAR, not proof it enforces it.
 
 ## Tooling & conformance
 
-- **Lint it:** [`@api-common/spectral-api-authorization-ruleset`](https://github.com/api-commons/spectral-api-authorization-ruleset) — two Spectral rule files (OpenAPI + AS-metadata), built-in functions only, with fixtures and a passing test harness.
+- **Lint it:** [`@api-common/spectral-api-authorization-ruleset`](https://github.com/api-commons/spectral-api-authorization-ruleset) — three targets (OpenAPI, AS metadata, protected-resource metadata), each with a `-normal` and `-high` entry ruleset (the un-suffixed default is `high`), built-in functions only, with fixtures and a passing test harness.
 - **Blueprint:** [`BLUEPRINT.md`](./BLUEPRINT.md) + [`blueprint.json`](./blueprint.json) + [`examples/`](./examples/) — how a government rolls this profile out end to end.
 - **Machine-readable profile:** [`profile.json`](./profile.json) — every requirement with its tier, target, keyword, grounding clause, and the rule id that enforces it.
 - **Declare conformance:** an [APIs.json](https://apisjson.org) entry or an [API Onboarding Descriptor](https://apicommons.org/onboarding) can assert `securityProfile: { conformsTo, tier }`; the ruleset then checks the claim.
@@ -87,7 +94,7 @@ Complements the [OWASP ruleset](https://github.com/api-commons/spectral-owasp-ru
 
 ## Provenance & versioning
 
-`v0.1`. Every requirement carries its grounding clause above and in `profile.json`. Owner: API Commons. Source lineage: the German federal API authorization *Sicherheitsvorgaben* (RFC 9700 / FAPI 2.0), generalized. License: Apache-2.0.
+`v0.2` (adds RS-META-1, ALG-3 and Ed25519 per RFC 9864; tier-selectable ruleset 0.2.0). Every requirement carries its grounding clause above and in `profile.json`. Owner: API Commons. Source lineage: the German federal API authorization *Sicherheitsvorgaben* (RFC 9700 / FAPI 2.0), generalized. License: Apache-2.0.
 
 ## Part of API Commons
 

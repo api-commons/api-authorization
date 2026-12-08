@@ -203,9 +203,10 @@
     {
       "id": "RFC 9728",
       "name": "Protected Resource Metadata",
-      "role": "API-side discovery",
+      "role": "API-side discovery (RS-META-1)",
       "tiers": [
-        "normal"
+        "normal",
+        "high"
       ],
       "faai_decision": null,
       "status": "RFC, Apr 2025",
@@ -460,6 +461,7 @@
       "requirements": [
         "AZ-META-1",
         "AZ-META-2",
+        "RS-META-1",
         "TLS-1",
         "SEC-1",
         "SEC-2",
@@ -561,10 +563,11 @@
     },
     {
       "id": "algorithms",
-      "item": "No none; asymmetric only at high; RFC 9068 JWT access tokens",
+      "item": "No none; asymmetric only at high (Ed25519 per RFC 9864 accepted, EdDSA deprecated); RFC 9068 JWT access tokens",
       "profile_requirements": [
         "ALG-1",
         "ALG-2",
+        "ALG-3",
         "TOK-1"
       ]
     },
@@ -596,8 +599,10 @@
     },
     {
       "id": "resource-metadata",
-      "item": "Resource servers publish RFC 9728 metadata",
-      "profile_requirements": []
+      "item": "Resource servers publish RFC 9728 metadata; SHOULD at normal, MUST at high with sender-constrained tokens required",
+      "profile_requirements": [
+        "RS-META-1"
+      ]
     },
     {
       "id": "software-statements",
@@ -684,7 +689,6 @@
     "binding status and conformance testing due at IT-Planungsrat 52nd session",
     "agency staff and federal IdP out of first stage — ADR-019",
     "Ed25519/RFC 9864 and PQC timeline — FAAI issue #139",
-    "AI agents not addressed by FAAI",
-    "ruleset has no tier selector; high rules fire on normal documents"
+    "AI agents not addressed by FAAI; placing them at high is API Commons' position"
   ]
 }
